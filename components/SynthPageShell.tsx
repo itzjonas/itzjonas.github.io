@@ -5,13 +5,13 @@ type SynthPageShellProps = {
 };
 
 /**
- * Same visual shell as the home page: grid background, synth palette, inner padding aligned with portfolio-inner.
+ * Unified kinetic dark-studio page shell for Arcade, Blog, and sub-pages.
  */
 export function SynthPageShell({ children, className = '', innerClassName = '' }: SynthPageShellProps) {
     return (
         <div className={`portfolio-root text-synth-text min-h-screen ${className}`}>
             <div
-                className={`portfolio-inner relative z-10 flex w-full flex-col py-8 sm:py-12 md:py-16 lg:py-20 ${innerClassName}`}
+                className={`portfolio-inner relative z-10 mx-auto flex w-full max-w-screen-xl flex-col px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16 ${innerClassName}`}
             >
                 {children}
             </div>

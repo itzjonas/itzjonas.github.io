@@ -1,138 +1,130 @@
 'use client';
 
+import { Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import AudioPlayer from '@/app/AudioPlayer';
 
+type NavItem = {
+    href: string;
+    keyHint?: string;
+    label: string;
+};
+
+const HOME_NAV_ITEMS: NavItem[] = [
+    { href: '/#lab', keyHint: 'L', label: 'Lab' },
+    { href: '/#projects', keyHint: 'W', label: 'Work' },
+    { href: '/#experience', keyHint: 'E', label: 'Experience' },
+    { href: '/arcade', keyHint: 'A', label: 'Arcade' },
+    { href: '/blog', keyHint: 'B', label: 'Blog' },
+];
+
+const GLOBAL_NAV_ITEMS: NavItem[] = [
+    { href: '/', keyHint: 'H', label: 'Home' },
+    { href: '/#lab', keyHint: 'L', label: 'Lab' },
+    { href: '/arcade', keyHint: 'A', label: 'Arcade' },
+    { href: '/blog', keyHint: 'B', label: 'Blog' },
+];
+
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
-    const [isMobile, setIsMobile] = useState(false);
     const pathname = usePathname();
     const isHome = pathname === '/';
-    const contactHref = '/#contact';
-
-    useEffect(() => {
-        const handleResize = () => {
-            setIsMobile(window.innerWidth < 768);
-        };
-
-        handleResize();
-        window.addEventListener('resize', handleResize);
-
-        return () => {
-            window.removeEventListener('resize', handleResize);
-        };
-    }, []);
-
-    const homeSectionLinks = [
-        { href: '/#about', label: 'About' },
-        { href: '/#skills', label: 'Skills' },
-        { href: '/#experience', label: 'Experience' },
-        { href: '/#education', label: 'Education' },
-        { href: '/#certifications', label: 'Certifications' },
-        { href: '/#projects', label: 'Projects' },
-        { href: '/#contact', label: 'Contact' },
-    ];
-
-    const globalLinks = [
-        { href: '/', label: 'Home' },
-        { href: '/arcade', label: 'Arcade' },
-        { href: '/blog', label: 'Blog' },
-    ];
-
-    const desktopLinks = isHome
-        ? [...homeSectionLinks, ...globalLinks.filter((l) => l.href !== '/')]
-        : globalLinks;
-
-    const mobileLinks = isHome ? [...homeSectionLinks, ...globalLinks] : globalLinks;
-
-    const linkClass =
-        'text-80s-cyan hover:text-80s-pink transition-colors duration-200 drop-shadow-[0_0_4px_rgba(0,229,255,0.35)] py-1 text-sm lg:text-base whitespace-nowrap';
+    const navItems = isHome ? HOME_NAV_ITEMS : GLOBAL_NAV_ITEMS;
 
     return (
-        <nav className="w-full bg-black/95 backdrop-blur-sm text-80s-white fixed top-0 left-0 z-50 border-b border-white/5">
-            <div className="w-full">
-                <AudioPlayer />
-            </div>
+        <header className="fixed top-0 left-0 z-50 w-full bg-[#050508]/85 backdrop-blur-md border-b border-white/10">
+            <AudioPlayer />
 
-            <div className="w-full px-4 sm:px-8 py-3 border-b border-synth-secondary/30">
-                <div className="max-w-screen-xl mx-auto flex justify-between items-center gap-3">
+            <nav aria-label="Primary" className="w-full px-4 sm:px-6 lg:px-8">
+                <div className="max-w-screen-xl mx-auto h-14 flex items-center justify-between gap-4">
                     <Link
-                        className="font-orbitron text-sm sm:text-base font-bold tracking-[0.2em] text-white hover:text-synth-primary transition-colors shrink-0"
+                        className="group inline-flex items-center gap-2.5 text-white hover:text-synth-primary transition-colors shrink-0"
                         href="/"
+                        onClick={() => setIsOpen(false)}
                     >
-                        JS
+                        <span
+                            aria-hidden
+                            className="h-2 w-2 rounded-full bg-synth-lime shadow-[0_0_8px_rgba(184,255,0,0.7)]"
+                        />
+                        <span className="font-mono-label text-xs sm:text-sm font-semibold tracking-[0.14em] uppercase">
+                            Jason Seegmiller
+                        </span>
                     </Link>
 
-                    <button
-                        aria-expanded={isOpen}
-                        aria-label="Toggle menu"
-                        className="md:hidden text-80s-cyan focus:outline-none shrink-0 ml-auto"
-                        onClick={() => setIsOpen(!isOpen)}
-                        type="button"
-                    >
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            {isOpen ? (
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M6 18L18 6M6 6l12 12"
-                                />
-                            ) : (
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M4 6h16M4 12h16M4 18h16"
-                                />
-                            )}
-                        </svg>
-                    </button>
+                    <div className="hidden md:flex items-center gap-1 lg:gap-2">
+                        {navItems.map((item) => {
+                            const isActive =
+                                item.href !== '/' && !item.href.startsWith('/#') && pathname.startsWith(item.href);
 
-                    <div className="hidden md:flex flex-wrap items-center justify-end gap-x-3 lg:gap-x-5 gap-y-1 flex-1">
-                        {desktopLinks.map((link) => (
-                            <Link
-                                className={linkClass}
-                                href={link.href}
-                                key={link.href + link.label}
-                            >
-                                {link.label}
-                            </Link>
-                        ))}
-                        <Link className="btn-gradient ml-2 text-center" href={contactHref}>
-                            Hire me
+                            return (
+                                <Link
+                                    className={`font-mono-label inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs uppercase tracking-wider transition-colors ${
+                                        isActive
+                                            ? 'bg-white/10 text-synth-primary'
+                                            : 'text-zinc-400 hover:bg-white/5 hover:text-white'
+                                    }`}
+                                    href={item.href}
+                                    key={item.href + item.label}
+                                >
+                                    {item.keyHint ? (
+                                        <span className="text-[10px] text-synth-primary/80">[{item.keyHint}]</span>
+                                    ) : null}
+                                    <span>{item.label}</span>
+                                </Link>
+                            );
+                        })}
+
+                        <Link className="btn-lime ml-3" href="/#contact">
+                            Contact
                         </Link>
                     </div>
+
+                    <button
+                        aria-controls="mobile-nav-drawer"
+                        aria-expanded={isOpen}
+                        aria-label={isOpen ? 'Close menu' : 'Open menu'}
+                        className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/10 bg-white/5 text-zinc-200 hover:border-synth-primary/40 hover:text-synth-primary transition-colors"
+                        onClick={() => setIsOpen((prev) => !prev)}
+                        type="button"
+                    >
+                        {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                    </button>
                 </div>
 
-                {isMobile && isOpen && (
-                    <div className="absolute top-full left-0 w-full bg-black border-t border-synth-secondary/30 md:hidden max-h-[70vh] overflow-y-auto">
-                        <div className="flex flex-col p-4 space-y-3">
-                            {mobileLinks.map((link) => (
+                {isOpen ? (
+                    <div
+                        className="md:hidden border-t border-white/10 bg-[#050508]/98 py-4"
+                        id="mobile-nav-drawer"
+                    >
+                        <div className="flex flex-col gap-1">
+                            {navItems.map((item) => (
                                 <Link
-                                    className={linkClass}
-                                    href={link.href}
-                                    key={link.href + link.label}
+                                    className="font-mono-label flex min-h-[44px] items-center justify-between rounded-md px-3 text-sm uppercase tracking-wider text-zinc-300 hover:bg-white/5 hover:text-synth-primary transition-colors"
+                                    href={item.href}
+                                    key={item.href + item.label}
                                     onClick={() => setIsOpen(false)}
                                 >
-                                    {link.label}
+                                    <span>{item.label}</span>
+                                    {item.keyHint ? (
+                                        <span className="text-xs text-synth-primary/70">[{item.keyHint}]</span>
+                                    ) : null}
                                 </Link>
                             ))}
                             <Link
-                                className="btn-gradient text-center mt-2"
-                                href={contactHref}
+                                className="btn-lime mt-3 w-full justify-center py-3"
+                                href="/#contact"
                                 onClick={() => setIsOpen(false)}
                             >
-                                Hire me
+                                Contact
                             </Link>
                         </div>
                     </div>
-                )}
-            </div>
-        </nav>
+                ) : null}
+            </nav>
+        </header>
     );
 };
 

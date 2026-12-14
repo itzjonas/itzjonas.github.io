@@ -1,77 +1,121 @@
 'use client';
 
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 // TYPES
 import type { Song } from '@/types/song';
+
 interface AudioContextProps {
-  audioRef: React.RefObject<HTMLAudioElement | null>;
-  currentSong: Song;
-  isPlaying: boolean;
-  next: () => void;
-  pause: () => void;
-  play: () => void;
-  prev: () => void;
+    audioRef: React.RefObject<HTMLAudioElement | null>;
+    currentSong: Song;
+    isPlaying: boolean;
+    next: () => void;
+    pause: () => void;
+    play: () => void;
+    prev: () => void;
 }
 
 const AudioContext = createContext<AudioContextProps | null>(null);
 
 export const useAudio = () => {
-  const context = useContext(AudioContext);
-  if (!context) {
-    throw new Error('useAudio must be used within an AudioProvider');
-  }
-  return context;
+    const context = useContext(AudioContext);
+
+    if (!context) {
+        throw new Error('useAudio must be used within an AudioProvider');
+    }
+
+    return context;
 };
 
-export const AudioProvider = ({ children, songs }: { children: React.ReactNode; songs: Song[]; }) => {
-  const audioRef = useRef<HTMLAudioElement | null>(null); // Keep null here
-  const [currentSongIndex, setCurrentSongIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
+export const AudioProvider = ({ children, songs }: { children: React.ReactNode; songs: Song[] }) => {
+    const audioRef = useRef<HTMLAudioElement | null>(null);
+    const [currentSongIndex, setCurrentSongIndex] = useState(0);
+    const [isPlaying, setIsPlaying] = useState(false);
 
-  const currentSong = songs[currentSongIndex];
+    const currentSong = songs[currentSongIndex];
 
-  const next = () => setCurrentSongIndex((i) => (i + 1) % songs.length);
-  const prev = () => setCurrentSongIndex((i) => (i - 1 + songs.length) % songs.length);
+    const startPlayback = useCallback(() => {
+        const audio = audioRef.current;
 
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return; // Add null check
+        if (!audio) return;
 
-    isPlaying ? audio.play() : audio.pause();
-  }, [isPlaying, currentSong]);
+        audio.muted = false;
 
-  useEffect(() => {
-    if (!('mediaSession' in navigator)) return;
+        if (audio.volume === 0) {
+            audio.volume = 1;
+        }
 
-    navigator.mediaSession.metadata = new MediaMetadata({
-      artist: 'Unknown Artist',
-      title: currentSong.displayName,
-    });
+        const playPromise = audio.play();
 
-    navigator.mediaSession.setActionHandler('play', () => setIsPlaying(true));
-    navigator.mediaSession.setActionHandler('pause', () => setIsPlaying(false));
-    navigator.mediaSession.setActionHandler('nexttrack', () =>
-      setCurrentSongIndex((i) => (i + 1) % songs.length),
+        if (playPromise && typeof playPromise.then === 'function') {
+            playPromise
+                .then(() => {
+                    setIsPlaying(true);
+                })
+                .catch(() => {
+                    setIsPlaying(false);
+                });
+        } else {
+            setIsPlaying(true);
+        }
+    }, []);
+
+    const play = useCallback(() => {
+        startPlayback();
+    }, [startPlayback]);
+
+    const pause = useCallback(() => {
+        const audio = audioRef.current;
+
+        if (audio) {
+            audio.pause();
+        }
+
+        setIsPlaying(false);
+    }, []);
+
+    const next = useCallback(() => {
+        setCurrentSongIndex((i) => (i + 1) % songs.length);
+    }, [songs.length]);
+
+    const prev = useCallback(() => {
+        setCurrentSongIndex((i) => (i - 1 + songs.length) % songs.length);
+    }, [songs.length]);
+
+    // When switching tracks while already playing, resume playback on the new src
+    useEffect(() => {
+        const audio = audioRef.current;
+
+        if (!audio || !isPlaying) return;
+
+        audio.load();
+        const playPromise = audio.play();
+
+        if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {
+                setIsPlaying(false);
+            });
+        }
+    }, [currentSong?.filePath, isPlaying]);
+
+    useEffect(() => {
+        if (!('mediaSession' in navigator) || !currentSong) return;
+
+        navigator.mediaSession.metadata = new MediaMetadata({
+            artist: '80s Synth Deck',
+            title: currentSong.displayName,
+        });
+
+        navigator.mediaSession.setActionHandler('play', play);
+        navigator.mediaSession.setActionHandler('pause', pause);
+        navigator.mediaSession.setActionHandler('nexttrack', next);
+        navigator.mediaSession.setActionHandler('previoustrack', prev);
+    }, [currentSong, next, pause, play, prev]);
+
+    return (
+        <AudioContext.Provider value={{ audioRef, currentSong, isPlaying, next, pause, play, prev }}>
+            {children}
+            <audio onEnded={next} preload="metadata" ref={audioRef} src={currentSong?.filePath} />
+        </AudioContext.Provider>
     );
-    navigator.mediaSession.setActionHandler('previoustrack', () =>
-      setCurrentSongIndex((i) => (i - 1 + songs.length) % songs.length),
-    );
-  }, [currentSong, songs.length]);
-  const play = () => setIsPlaying(true);
-  const pause = () => setIsPlaying(false);
-
-  return (
-    <AudioContext.Provider
-      value={{ audioRef, currentSong, isPlaying, next, pause, play, prev }}
-    >
-      {children}
-      <audio
-        ref={audioRef}
-        src={currentSong?.filePath}
-        onEnded={next}
-        preload="auto"
-      />
-    </AudioContext.Provider>
-  );
 };

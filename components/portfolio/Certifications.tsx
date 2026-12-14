@@ -7,8 +7,8 @@ import { SectionTitle } from './SectionTitle';
 export function Certifications() {
     return (
         <section className="portfolio-section mb-16 md:mb-24" id="certifications">
-            <SectionTitle label="CREDENTIALS" sectionNumber={5} />
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3">
+            <SectionTitle label="CERTIFICATIONS" sectionNumber={7} />
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {certifications.map((c) => {
                     const meta = `${c.issuer} · ${c.pending ? 'Planned' : c.issued}`;
                     const showImage = Boolean(c.imageSrc);
@@ -16,7 +16,7 @@ export function Certifications() {
 
                     const imageBlock =
                         showImage || showPendingPlaceholder ? (
-                            <div className="relative h-44 w-full overflow-hidden border-b border-synth-primary/20 bg-black/40">
+                            <div className="relative h-40 w-full overflow-hidden border-b border-white/10 bg-[#08080e]">
                                 {showImage ? (
                                     <Image
                                         alt={c.imageAlt ?? c.name}
@@ -27,37 +27,30 @@ export function Certifications() {
                                         unoptimized
                                     />
                                 ) : (
-                                    <div className="flex h-full min-h-[140px] items-center justify-center px-3 text-center text-[10px] font-mono-label uppercase tracking-[0.15em] text-synth-text-muted">
+                                    <div className="flex h-full items-center justify-center px-3 text-center text-[10px] font-mono-label uppercase tracking-[0.15em] text-zinc-500">
                                         Planned
                                     </div>
                                 )}
                             </div>
                         ) : null;
 
-                    const textBlock = (
-                        <div className="flex flex-col gap-1 px-4 py-3">
-                            <span className="text-synth-text font-medium">{c.name}</span>
-                            <span className="text-xs font-mono-label text-synth-text-muted">{meta}</span>
-                        </div>
-                    );
-
-                    const cardClass = `portfolio-card flex h-full flex-col overflow-hidden text-sm text-synth-text-muted ${c.pending ? 'opacity-75' : ''}`;
+                    const cardClass = `portfolio-card flex h-full flex-col overflow-hidden text-sm ${c.pending ? 'opacity-70' : ''}`;
 
                     if (c.href && !c.pending) {
                         return (
                             <li className={cardClass} key={c.id ?? c.name}>
                                 <a
-                                    className="group flex flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-synth-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                                    className="group flex flex-1 flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-synth-primary/50"
                                     href={c.href}
                                     rel="noreferrer"
                                     target="_blank"
                                 >
                                     {imageBlock}
-                                    <div className="flex flex-col gap-1 px-4 py-3">
-                                        <span className="font-medium text-synth-primary transition-colors duration-200 group-hover:text-synth-secondary">
+                                    <div className="flex flex-col gap-1 px-4 py-3.5">
+                                        <span className="font-medium text-white transition-colors group-hover:text-synth-primary">
                                             {c.name}
                                         </span>
-                                        <span className="text-xs font-mono-label text-synth-text-muted">{meta}</span>
+                                        <span className="text-xs font-mono-label text-zinc-500">{meta}</span>
                                     </div>
                                 </a>
                             </li>
@@ -67,7 +60,10 @@ export function Certifications() {
                     return (
                         <li className={cardClass} key={c.id ?? c.name}>
                             {imageBlock}
-                            {textBlock}
+                            <div className="flex flex-col gap-1 px-4 py-3.5">
+                                <span className="font-medium text-zinc-200">{c.name}</span>
+                                <span className="text-xs font-mono-label text-zinc-500">{meta}</span>
+                            </div>
                         </li>
                     );
                 })}

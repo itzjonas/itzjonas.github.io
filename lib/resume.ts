@@ -52,6 +52,19 @@ export type ProjectItem = {
     title: string;
 };
 
+export type LabItemStatus = 'building' | 'live' | 'soon';
+
+export type LabItem = {
+    description: string;
+    featured?: boolean;
+    href?: string;
+    id: string;
+    label: string;
+    status: LabItemStatus;
+    tags: string[];
+    title: string;
+};
+
 export type Contact = {
     email: string;
     githubHref: string;
@@ -62,21 +75,32 @@ export type Contact = {
 
 export const profile: Profile = {
     about: [
-        'I lead the frontend at ShedRx, building web experiences in healthcare tech with React, TypeScript, and Next.js, focused on performance, accessibility, and maintainable architecture.',
-        'Before Shed, I spent years at Beyond, Inc. scaling trade and loyalty products, hardening government-facing apps for strict security requirements, and mentoring other engineers on the frontend.',
+        'I build modern frontend experiences as a Senior Software Engineer, Frontend at BambooHR, working with React, TypeScript, and design systems with a focus on performance, accessibility, and maintainable architecture.',
+        'Previously, I led the frontend at ShedRx in healthcare tech and spent years at Beyond, Inc. scaling trade and loyalty products, hardening government-facing apps for strict security requirements, and mentoring other engineers.',
         'I care about mobile-first delivery, Core Web Vitals, and testable UIs. ESLint, Jest, and RTL have been part of my daily toolkit for a long time.',
     ],
-    company: 'Shed',
+    company: 'BambooHR',
     heroLine1: 'Jason',
     heroLine2: 'Seegmiller',
     location: 'Saratoga Springs, UT',
     name: 'Jason Seegmiller',
     tagline:
-        'Frontend architecture, React, and shipping polished UX from healthcare to high-traffic retail.',
-    title: 'Principal Front End Developer',
+        'Frontend architecture, React, and shipping polished UX across HR tech, healthcare, and high-traffic retail.',
+    title: 'Senior Software Engineer, Frontend',
 };
 
 export const experience: ExperienceItem[] = [
+    {
+        company: 'BambooHR',
+        highlights: [
+            'Building and scaling modern React and TypeScript frontend experiences across the BambooHR platform.',
+            'Collaborating across engineering and design systems to deliver accessible, performant, high-craft UI.',
+        ],
+        id: 'bamboohr',
+        location: 'Draper, UT',
+        range: 'Jun 2026 - Present',
+        role: 'Senior Software Engineer, Frontend',
+    },
     {
         company: 'Shed (ShedRx)',
         highlights: [
@@ -89,7 +113,7 @@ export const experience: ExperienceItem[] = [
         ],
         id: 'shed',
         location: 'South Jordan, UT',
-        range: 'Mar 2025 - Present',
+        range: 'Mar 2025 - Apr 2026',
         role: 'Principal Front End Developer',
     },
     {
@@ -308,6 +332,38 @@ export const projects: ProjectItem[] = [
         imageAlt: 'Beyond+ loyalty',
         imageSrc: '/loyalty.jpeg',
         title: 'Loyalty (Beyond+)',
+    },
+];
+
+export const labItems: LabItem[] = [
+    {
+        description:
+            'A tactile, dark-mode chess clock and tabletop game timer engineered for zero-latency touch response, custom increment presets, and distraction-free legibility under time pressure.',
+        featured: true,
+        id: 'scramble',
+        label: 'ACTIVE BUILD',
+        status: 'building',
+        tags: ['React Native', 'TypeScript', 'Custom Timers', 'Haptics'],
+        title: 'Scramble',
+    },
+    {
+        description:
+            'Playable browser-native retro arcade experiments — 3D Three.js Asteroids, Space Invaders, Pac-Man, and Tetris running directly in the viewport.',
+        href: '/arcade',
+        id: 'arcade-engine',
+        label: 'LIVE',
+        status: 'live',
+        tags: ['Three.js', 'WebGL', 'TypeScript'],
+        title: '3D WebGL Arcade',
+    },
+    {
+        description:
+            'Exploring local-first developer tooling, AI agent workflows, and interactive shader playgrounds. New builds drop here as they take shape.',
+        id: 'next-experiment',
+        label: 'INCUBATING',
+        status: 'soon',
+        tags: ['AI Agents', 'Shaders', 'Next.js'],
+        title: 'Next Experiment — Coming Soon',
     },
 ];
 

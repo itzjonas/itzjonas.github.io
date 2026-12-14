@@ -1,7 +1,7 @@
 // TYPES
 import type { Metadata } from 'next';
 
-import { DM_Sans, JetBrains_Mono, Orbitron, Press_Start_2P } from 'next/font/google';
+import { Inter, JetBrains_Mono, Press_Start_2P, Space_Grotesk } from 'next/font/google';
 
 import type { Song } from '@/types/song';
 
@@ -20,16 +20,16 @@ const pressStart2P = Press_Start_2P({
     weight: '400',
 });
 
-const dmSans = DM_Sans({
+const inter = Inter({
     subsets: ['latin'],
-    variable: '--font-dm-sans',
-    weight: ['400', '500', '600', '700'],
+    variable: '--font-inter',
+    weight: ['400', '500', '600', '700', '800'],
 });
 
-const orbitron = Orbitron({
+const spaceGrotesk = Space_Grotesk({
     subsets: ['latin'],
-    variable: '--font-orbitron',
-    weight: ['500', '600', '700', '800'],
+    variable: '--font-space-grotesk',
+    weight: ['500', '600', '700'],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -40,8 +40,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
     description:
-        'Jason Seegmiller, Principal Front End Developer at Shed. React, TypeScript, Next.js, and frontend architecture across healthcare and retail.',
-    title: 'Jason Seegmiller | Principal Front End Developer',
+        'Jason Seegmiller, Senior Software Engineer, Frontend at BambooHR. React, TypeScript, Next.js, frontend architecture, and interactive WebGL builds.',
+    title: 'Jason Seegmiller | Senior Software Engineer, Frontend',
 };
 
 export default function RootLayout({
@@ -74,17 +74,15 @@ export default function RootLayout({
         },
     ];
 
-    const fontVariables = `${pressStart2P.variable} ${dmSans.variable} ${orbitron.variable} ${jetbrainsMono.variable}`;
+    const fontVariables = `${pressStart2P.variable} ${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`;
 
     return (
-        <html lang="en" suppressHydrationWarning>
-            <body className={`${fontVariables} antialiased bg-black`} suppressHydrationWarning>
+        <html className="dark scroll-smooth" lang="en" suppressHydrationWarning>
+            <body className={`${fontVariables} antialiased bg-[#050508] text-[#f4f4f8]`} suppressHydrationWarning>
                 <KonamiWrapper initialSongs={initialSongs}>
                     <NavBar />
-                    <div className="grid">
-                        <main className="w-full max-w-none mx-auto px-4 sm:px-6 lg:px-10 xl:px-14">
-                            {children}
-                        </main>
+                    <div className="min-h-screen w-full overflow-x-clip">
+                        <main className="w-full max-w-none">{children}</main>
                     </div>
                 </KonamiWrapper>
                 <Footer />

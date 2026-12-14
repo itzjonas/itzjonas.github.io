@@ -1,39 +1,28 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
-import { HeroThreeScene } from '@/components/portfolio/HeroThreeScene';
+import { COSMIC_MODES, type CosmicMode } from '@/lib/cosmic-formations';
 
-export type HomeNameAccent = 'default' | 'jason' | 'seegmiller';
-
-type HomeAccentContextValue = {
-    accent: HomeNameAccent;
+type HomeCosmicContextValue = {
+    mode: CosmicMode;
+    paused: boolean;
+    setMode: (mode: CosmicMode) => void;
+    shuffleMode: () => void;
+    togglePaused: () => void;
 };
 
-const HomeAccentContext = createContext<HomeAccentContextValue>({ accent: 'default' });
+const HomeCosmicContext = createContext<HomeCosmicContextValue>({
+    mode: 'milky-way',
+    paused: false,
+    setMode: () => {},
+    shuffleMode: () => {},
+    togglePaused: () => {},
+});
 
-export function useHomeAccent(): HomeAccentContextValue {
-    return useContext(HomeAccentContext);
-}
-
-const GRADIENT_PRESETS: Record<HomeNameAccent, { end: string; start: string }> = {
-    default: { end: '#00e5ff', start: '#ff2a8c' },
-    jason: { end: '#7c3aed', start: '#00e5ff' },
-    seegmiller: { end: '#00e5ff', start: '#ff2a8c' },
-};
-
-const ACCENT_POOL = ['#00e5ff', '#39ff14', '#7c3aed', '#ff2a8c', '#ff9f1c', '#ff69b4'];
-
-function randomPair(): { end: string; start: string } {
-    const a = ACCENT_POOL[Math.floor(Math.random() * ACCENT_POOL.length)]!;
-    let b = ACCENT_POOL[Math.floor(Math.random() * ACCENT_POOL.length)]!;
-
-    while (b === a) {
-        b = ACCENT_POOL[Math.floor(Math.random() * ACCENT_POOL.length)]!;
-    }
-
-    return { end: b, start: a };
+export function useHomeCosmic(): HomeCosmicContextValue {
+    return useContext(HomeCosmicContext);
 }
 
 function shouldIgnoreShortcutTarget(target: EventTarget | null): boolean {
@@ -42,6 +31,7 @@ function shouldIgnoreShortcutTarget(target: EventTarget | null): boolean {
     }
 
     const tag = target.tagName;
+
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
         return true;
     }
@@ -49,45 +39,30 @@ function shouldIgnoreShortcutTarget(target: EventTarget | null): boolean {
     return target.isContentEditable;
 }
 
-const SECTION_IDS = [
-    'section-about',
-    'section-skills',
-    'section-experience',
-    'section-education',
-    'section-certifications',
-    'section-projects',
-    'section-contact',
-];
-
 export function HomePageShell({ children }: { children: React.ReactNode }) {
     const router = useRouter();
-    const rootRef = useRef<HTMLDivElement | null>(null);
-    const [accent, setAccent] = useState<HomeNameAccent>('default');
-    const [randomGradient, setRandomGradient] = useState<{ end: string; start: string } | null>(null);
+    const [mode, setMode] = useState<CosmicMode>('milky-way');
+    const [paused, setPaused] = useState(false);
     const [helpOpen, setHelpOpen] = useState(false);
 
-    const applyCssVars = useCallback((start: string, end: string, headingColor: string) => {
-        const el = rootRef.current;
-
-        if (!el) return;
-
-        el.style.setProperty('--gradient-hero-start', start);
-        el.style.setProperty('--gradient-hero-end', end);
-        el.style.setProperty('--portfolio-heading-color', headingColor);
+    // Randomize initial cosmic formation on client mount (avoids SSR hydration mismatch)
+    useEffect(() => {
+        const picked = COSMIC_MODES[Math.floor(Math.random() * COSMIC_MODES.length)]!.id;
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only random initial scene selection
+        setMode(picked);
     }, []);
 
-    useEffect(() => {
-        if (randomGradient) {
-            applyCssVars(randomGradient.start, randomGradient.end, randomGradient.start);
+    const shuffleMode = useCallback(() => {
+        setMode((prev) => {
+            const others = COSMIC_MODES.filter((m) => m.id !== prev);
 
-            return;
-        }
+            return others[Math.floor(Math.random() * others.length)]!.id;
+        });
+    }, []);
 
-        const g = GRADIENT_PRESETS[accent];
-        const heading =
-            accent === 'jason' ? '#00e5ff' : accent === 'seegmiller' ? '#ff2a8c' : '#ff2a8c';
-        applyCssVars(g.start, g.end, heading);
-    }, [accent, applyCssVars, randomGradient]);
+    const togglePaused = useCallback(() => {
+        setPaused((prev) => !prev);
+    }, []);
 
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
@@ -97,8 +72,6 @@ export function HomePageShell({ children }: { children: React.ReactNode }) {
 
             if (e.key === 'Escape') {
                 setHelpOpen(false);
-                setRandomGradient(null);
-                setAccent('default');
 
                 return;
             }
@@ -110,26 +83,51 @@ export function HomePageShell({ children }: { children: React.ReactNode }) {
                 return;
             }
 
-            if (e.key === 'j' || e.key === 'J') {
+            if (e.key === '1') {
                 e.preventDefault();
-                setRandomGradient(null);
-                setAccent('jason');
+                setMode('milky-way');
 
                 return;
             }
 
-            if (e.key === 's' || e.key === 'S') {
+            if (e.key === '2') {
                 e.preventDefault();
-                setRandomGradient(null);
-                setAccent('seegmiller');
+                setMode('solar-system');
+
+                return;
+            }
+
+            if (e.key === '3') {
+                e.preventDefault();
+                setMode('quasar');
 
                 return;
             }
 
             if (e.key === 'r' || e.key === 'R') {
                 e.preventDefault();
-                setAccent('default');
-                setRandomGradient(randomPair());
+                shuffleMode();
+
+                return;
+            }
+
+            if (e.key === 'l' || e.key === 'L') {
+                e.preventDefault();
+                document.getElementById('lab')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                return;
+            }
+
+            if (e.key === 'w' || e.key === 'W') {
+                e.preventDefault();
+                document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                return;
+            }
+
+            if (e.key === 'e' || e.key === 'E') {
+                e.preventDefault();
+                document.getElementById('experience')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
                 return;
             }
@@ -141,82 +139,84 @@ export function HomePageShell({ children }: { children: React.ReactNode }) {
                 return;
             }
 
-            const n = Number.parseInt(e.key, 10);
-
-            if (n >= 1 && n <= 7) {
+            if (e.key === 'b' || e.key === 'B') {
                 e.preventDefault();
-                const id = SECTION_IDS[n - 1];
-                document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                router.push('/blog');
             }
         };
 
         window.addEventListener('keydown', onKeyDown);
 
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [router]);
+    }, [router, shuffleMode]);
 
-    const ctx = useMemo(() => ({ accent }), [accent]);
-
-    const sceneColors = useMemo(() => {
-        if (randomGradient) {
-            return { primary: randomGradient.start, secondary: randomGradient.end };
-        }
-
-        const g = GRADIENT_PRESETS[accent];
-
-        return { primary: g.start, secondary: g.end };
-    }, [accent, randomGradient]);
+    const ctx = useMemo(
+        () => ({ mode, paused, setMode, shuffleMode, togglePaused }),
+        [mode, paused, shuffleMode, togglePaused],
+    );
 
     return (
-        <HomeAccentContext.Provider value={ctx}>
-            <div className="portfolio-root text-synth-text relative" ref={rootRef}>
-                <div className="pointer-events-none fixed inset-0 z-[1]">
-                    <HeroThreeScene accentPrimary={sceneColors.primary} accentSecondary={sceneColors.secondary} />
-                </div>
-
-                <div className="portfolio-inner relative z-10 mx-auto flex w-full max-w-6xl flex-col py-8 sm:py-12 md:py-16 lg:py-20">
-                    {children}
-                </div>
+        <HomeCosmicContext.Provider value={ctx}>
+            <div className="portfolio-root text-synth-text relative">
+                <div className="portfolio-inner relative z-10 w-full">{children}</div>
 
                 <button
                     aria-expanded={helpOpen}
-                    className="font-mono-label fixed bottom-6 left-6 z-[60] rounded border border-synth-primary/35 bg-black/70 px-3 py-2 text-[10px] uppercase tracking-wider text-synth-primary shadow-lg backdrop-blur-sm hover:border-synth-primary/60 sm:text-xs"
+                    className="font-mono-label fixed bottom-5 right-5 z-[60] hidden sm:inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-[#050508]/85 px-3 py-2 text-[11px] uppercase tracking-wider text-zinc-300 shadow-lg backdrop-blur-md hover:border-synth-primary/50 hover:text-synth-primary transition-colors"
                     onClick={() => setHelpOpen((o) => !o)}
                     type="button"
                 >
-                    Keys (?)
+                    <span className="text-synth-primary">[?]</span>
+                    <span>Keys</span>
                 </button>
 
                 {helpOpen ? (
                     <div
+                        aria-label="Keyboard shortcuts"
                         aria-modal="true"
-                        className="fixed bottom-20 left-6 z-[60] max-w-sm rounded border border-white/10 bg-black/90 p-4 font-mono-label text-xs text-synth-text shadow-2xl backdrop-blur-md sm:text-sm"
+                        className="fixed bottom-16 right-5 z-[60] w-72 rounded-xl border border-white/15 bg-[#09090f]/95 p-4 font-mono-label text-xs text-zinc-200 shadow-2xl backdrop-blur-md"
                         role="dialog"
                     >
-                        <p className="mb-3 font-orbitron text-sm tracking-wide text-synth-primary">Shortcuts</p>
-                        <ul className="space-y-1.5 text-synth-text-muted [&_kbd]:rounded [&_kbd]:border [&_kbd]:border-white/20 [&_kbd]:bg-white/5 [&_kbd]:px-1.5 [&_kbd]:py-0.5 [&_kbd]:text-synth-text">
-                            <li>
-                                <kbd>?</kbd> Toggle this panel
+                        <div className="mb-3 flex items-center justify-between">
+                            <p className="text-xs font-semibold uppercase tracking-widest text-synth-primary">
+                                Keyboard Shortcuts
+                            </p>
+                            <button
+                                aria-label="Close shortcuts"
+                                className="text-zinc-500 hover:text-white"
+                                onClick={() => setHelpOpen(false)}
+                                type="button"
+                            >
+                                [ESC]
+                            </button>
+                        </div>
+                        <ul className="space-y-2 text-zinc-400 [&_kbd]:rounded [&_kbd]:border [&_kbd]:border-white/15 [&_kbd]:bg-white/5 [&_kbd]:px-1.5 [&_kbd]:py-0.5 [&_kbd]:text-zinc-200">
+                            <li className="flex justify-between">
+                                <span>Cosmos: Milky Way / Solar / Quasar</span>
+                                <span>
+                                    <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>
+                                </span>
                             </li>
-                            <li>
-                                <kbd>j</kbd> Jason accent · <kbd>s</kbd> Seegmiller accent
+                            <li className="flex justify-between">
+                                <span>Shuffle cosmic scene</span>
+                                <kbd>R</kbd>
                             </li>
-                            <li>
-                                <kbd>r</kbd> Random gradient
+                            <li className="flex justify-between">
+                                <span>Jump to Lab / Work / Exp</span>
+                                <span>
+                                    <kbd>L</kbd> <kbd>W</kbd> <kbd>E</kbd>
+                                </span>
                             </li>
-                            <li>
-                                <kbd>a</kbd> Go to arcade
-                            </li>
-                            <li>
-                                <kbd>1</kbd>–<kbd>7</kbd> Jump to sections
-                            </li>
-                            <li>
-                                <kbd>Esc</kbd> Reset accent
+                            <li className="flex justify-between">
+                                <span>Open Arcade / Blog</span>
+                                <span>
+                                    <kbd>A</kbd> <kbd>B</kbd>
+                                </span>
                             </li>
                         </ul>
                     </div>
                 ) : null}
             </div>
-        </HomeAccentContext.Provider>
+        </HomeCosmicContext.Provider>
     );
 }
